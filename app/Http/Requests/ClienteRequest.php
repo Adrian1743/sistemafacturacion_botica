@@ -33,12 +33,13 @@ class ClienteRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required'   => 'El campo :attribute es obligatorio.',
-            'max.string' => 'El campo :attribute no puede superar los :max caracteres.',
-            'unique'     => 'Ya existe un cliente con ese :attribute.',
-            'exists'     => 'El valor seleccionado en :attribute no es válido.',
-            'alpha_num'  => 'El campo :attribute solo admite letras y números.',
-            'integer'    => 'El campo :attribute no es válido.',
+            'required'         => 'El campo :attribute es obligatorio.',
+            'max.string'       => 'El campo :attribute no puede superar los :max caracteres.',
+            'unique'           => 'Ya existe un cliente con ese :attribute.',
+            'Documento.unique' => 'Este número de documento ya está registrado.',
+            'exists'           => 'El valor seleccionado en :attribute no es válido.',
+            'alpha_num'        => 'El campo :attribute solo admite letras y números.',
+            'integer'          => 'El campo :attribute no es válido.',
         ];
     }
 
