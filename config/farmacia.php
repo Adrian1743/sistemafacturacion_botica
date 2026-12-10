@@ -1,14 +1,14 @@
 <?php
 
 return [
-    // Tasa de impuesto aplicada en la facturación (0.18 = 18 %).
-    'iva' => 0.18,
+    // Tasa del IGV aplicada en la facturación (0.18 = 18 %).
+    'igv' => 0.18,
 
     // Serie del número de factura: F001-000001, F001-000002, ...
     'serie' => 'F001',
 
     // Datos del sistema (se muestran en "Acerca de" y en el pie de página)
-    'nombre_negocio' => 'Botica',
+    'nombre_negocio' => 'FARMASALUD',
     'nombre_sistema' => 'Sistema de Facturación y Control de Inventarios',
     'institucion'    => 'IESTP “Pedro P. Díaz”',
     'carrera'        => 'Desarrollo de Sistemas de Información',

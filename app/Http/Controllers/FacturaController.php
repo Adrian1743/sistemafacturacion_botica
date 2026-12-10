@@ -127,7 +127,7 @@ class FacturaController extends Controller
                 ];
             }
 
-            $iva = (int) round($subtotal * config('farmacia.iva'));
+            $igv = (int) round($subtotal * config('farmacia.igv'));
 
             // 4. Guardar factura, detalle y descontar stock.
             Factura::create([
@@ -136,8 +136,8 @@ class FacturaController extends Controller
                 'Nombre_empleado'   => $datos['Nombre_empleado'],
                 'Fecha_facturacion' => $datos['Fecha_facturacion'],
                 'cod_formapago'     => $datos['cod_formapago'],
-                'total_factura'     => $subtotal + $iva,
-                'IVA'               => $iva,
+                'total_factura'     => $subtotal + $igv,
+                'IVA'               => $igv,
             ]);
 
             foreach ($detalles as $detalle) {

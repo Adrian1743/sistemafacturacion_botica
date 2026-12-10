@@ -40,7 +40,7 @@
                     <th>Cliente</th>
                     <th>Forma de pago</th>
                     <th>Empleado</th>
-                    <th class="text-end">IVA</th>
+                    <th class="text-end">IGV</th>
                     <th class="text-end">Total</th>
                     <th class="text-end">Acciones</th>
                 </tr>

@@ -1,7 +1,6 @@
 <form method="POST"
       action="{{ $cliente->exists ? route('clientes.update', $cliente) : route('clientes.store') }}">
     @csrf
-    @csrf
     @if (!empty($desdeVenta))
         <input type="hidden" name="desde_venta" value="1">
     @endif
@@ -43,7 +42,7 @@
 
         <div class="col-md-6">
             <label class="form-label">Nombres</label>
-            <input type="text" name="Nombres" maxlength="30"
+            <input type="text" name="Nombres" maxlength="60"
                    value="{{ old('Nombres', $cliente->Nombres) }}"
                    class="form-control @error('Nombres') is-invalid @enderror">
             @error('Nombres') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -51,7 +50,7 @@
 
         <div class="col-md-6">
             <label class="form-label">Apellidos</label>
-            <input type="text" name="Apellidos" maxlength="30"
+            <input type="text" name="Apellidos" maxlength="60"
                    value="{{ old('Apellidos', $cliente->Apellidos) }}"
                    class="form-control @error('Apellidos') is-invalid @enderror">
             @error('Apellidos') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -59,7 +58,7 @@
 
         <div class="col-md-8">
             <label class="form-label">Dirección</label>
-            <input type="text" name="Direccion" maxlength="20"
+            <input type="text" name="Direccion" maxlength="255"
                    value="{{ old('Direccion', $cliente->Direccion) }}"
                    class="form-control @error('Direccion') is-invalid @enderror">
             @error('Direccion') <div class="invalid-feedback">{{ $message }}</div> @enderror

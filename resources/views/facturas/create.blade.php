@@ -134,7 +134,7 @@
                             <span>Subtotal</span><span id="t-subtotal">S/ 0</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between">
-                            <span>IVA ({{ config('farmacia.iva') * 100 }} %)</span><span id="t-iva">S/ 0</span>
+                            <span>IGV ({{ config('farmacia.igv') * 100 }} %)</span><span id="t-igv">S/ 0</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between fw-bold fs-5">
                             <span>Total</span><span id="t-total">S/ 0</span>
@@ -150,7 +150,7 @@
 
     <script>
         const ARTICULOS = @json($articulos->keyBy('id_articulo'));
-        const TASA = @json((float) config('farmacia.iva'));
+        const TASA = @json((float) config('farmacia.igv'));
 
         let lineas = @json(old('items', []))
             .map(i => ({ id: parseInt(i.id_articulo), cantidad: parseInt(i.cantidad) }))
@@ -185,10 +185,10 @@
                 tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Aún no agregó artículos.</td></tr>';
             }
 
-            const iva = Math.round(subtotal * TASA);
+            const igv = Math.round(subtotal * TASA);
             document.getElementById('t-subtotal').textContent = fmt(subtotal);
-            document.getElementById('t-iva').textContent = fmt(iva);
-            document.getElementById('t-total').textContent = fmt(subtotal + iva);
+            document.getElementById('t-igv').textContent = fmt(igv);
+            document.getElementById('t-total').textContent = fmt(subtotal + igv);
             document.getElementById('btn-guardar').disabled = lineas.length === 0;
         }
 

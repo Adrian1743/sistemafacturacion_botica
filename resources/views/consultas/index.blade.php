@@ -71,7 +71,7 @@
             <div class="col-6 col-md-3">
                 <div class="card text-center shadow-sm"><div class="card-body">
                     <div class="h3 mb-0">S/ {{ number_format((float) $resumen->iva) }}</div>
-                    <div class="text-muted">IVA</div>
+                    <div class="text-muted">IGV</div>
                 </div></div>
             </div>
             <div class="col-6 col-md-3">
@@ -199,7 +199,7 @@
             </div>
         </div>
         <p class="small text-muted mt-2">
-            Importes sin IVA. La utilidad se calcula con el precio de costo actual de cada artículo.
+            Importes sin IGV. La utilidad se calcula con el precio de costo actual de cada artículo.
         </p>
     @endif
 

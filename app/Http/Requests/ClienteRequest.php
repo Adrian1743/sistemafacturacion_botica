@@ -15,9 +15,9 @@ class ClienteRequest extends FormRequest
     {
         $reglas = [
             'cod_tipo_documento' => ['required', 'integer', 'exists:tipo_de_documento,id_tipo_documento'],
-            'Nombres'            => ['required', 'string', 'max:30'],
-            'Apellidos'          => ['required', 'string', 'max:30'],
-            'Direccion'          => ['nullable', 'string', 'max:20'],
+            'Nombres'            => ['required', 'string', 'max:60'],
+            'Apellidos'          => ['required', 'string', 'max:60'],
+            'Direccion'          => ['nullable', 'string', 'max:255'],
             'cod_ciudad'         => ['required', 'integer', 'exists:ciudad,Codigo_ciudad'],
             'Telefono'           => ['nullable', 'string', 'max:20'],
         ];
