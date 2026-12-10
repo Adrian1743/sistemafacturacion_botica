@@ -22,14 +22,28 @@ class ClienteController extends Controller
         return view('clientes.index', compact('clientes'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('clientes.create', $this->datosFormulario(new Cliente()));
+        return view('clientes.create', array_merge(
+            $this->datosFormulario(new Cliente()),
+            ['desdeVenta' => $request->boolean('desde_venta')]
+        ));
     }
 
     public function store(ClienteRequest $request)
     {
-        Cliente::create($request->validated());
+        $datos = $request->validated();
+
+        if ($errorTel = $this->validarTelefonoDuplicado($request, $datos, null)) {
+            return back()->withInput()->withErrors($errorTel);
+        }
+
+        Cliente::create($datos);
+
+        if ($request->boolean('desde_venta')) {
+            return redirect()->route('facturas.create')
+                ->with('ok', 'Cliente registrado correctamente. Ya puedes buscarlo en la lista.');
+        }
 
         return redirect()->route('clientes.index')
             ->with('ok', 'Cliente registrado correctamente.');
@@ -42,7 +56,13 @@ class ClienteController extends Controller
 
     public function update(ClienteRequest $request, Cliente $cliente)
     {
-        $cliente->update($request->validated());
+        $datos = $request->validated();
+
+        if ($errorTel = $this->validarTelefonoDuplicado($request, $datos, $cliente)) {
+            return back()->withInput()->withErrors($errorTel);
+        }
+
+        $cliente->update($datos);
 
         return redirect()->route('clientes.index')
             ->with('ok', 'Cliente actualizado correctamente.');
@@ -60,6 +80,55 @@ class ClienteController extends Controller
 
         return redirect()->route('clientes.index')
             ->with('ok', 'Cliente eliminado correctamente.');
+    }
+
+    private function validarTelefonoDuplicado(Request $request, array $datos, ?Cliente $clienteActual): ?array
+    {
+        $candidatosInput = ['Telefono', 'Telefono_cliente', 'telefono', 'celular'];
+        $campoInput = 'Telefono';
+        $telefono = null;
+
+        foreach ($candidatosInput as $campo) {
+            if (array_key_exists($campo, $datos) && trim((string) $datos[$campo]) !== '') {
+                $campoInput = $campo;
+                $telefono = trim((string) $datos[$campo]);
+                break;
+            }
+            if ($request->filled($campo)) {
+                $campoInput = $campo;
+                $telefono = trim((string) $request->input($campo));
+                break;
+            }
+        }
+
+        if ($telefono === null) {
+            return null;
+        }
+
+        $modeloTmp = new Cliente();
+        $columnasPosibles = ['Telefono', 'Telefono_cliente', 'telefono', 'celular'];
+        $columnaBD = null;
+
+        foreach ($columnasPosibles as $col) {
+            if (in_array($col, $modeloTmp->getFillable(), true) || array_key_exists($col, $modeloTmp->getAttributes())) {
+                $columnaBD = $col;
+                break;
+            }
+        }
+        $columnaBD ??= $campoInput;
+
+        $query = Cliente::where($columnaBD, $telefono);
+
+        if ($clienteActual) {
+            $pk = $clienteActual->getKeyName();
+            $query->where($pk, '!=', $clienteActual->getKey());
+        }
+
+        if ($query->exists()) {
+            return [$campoInput => 'Ya existe un cliente registrado con ese número de teléfono.'];
+        }
+
+        return null;
     }
 
     private function datosFormulario(Cliente $cliente): array

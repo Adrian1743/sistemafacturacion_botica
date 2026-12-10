@@ -1,6 +1,10 @@
 <form method="POST"
       action="{{ $cliente->exists ? route('clientes.update', $cliente) : route('clientes.store') }}">
     @csrf
+    @csrf
+    @if (!empty($desdeVenta))
+        <input type="hidden" name="desde_venta" value="1">
+    @endif
     @if ($cliente->exists)
         @method('PUT')
     @endif

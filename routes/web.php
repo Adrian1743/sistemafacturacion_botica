@@ -37,6 +37,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('clientes/lista-rapida', function () {
+        return Cliente::orderBy('Apellidos')
+            ->orderBy('Nombres')
+            ->get()
+            ->map(fn ($c) => [
+                'documento' => $c->Documento,
+                'texto'     => "{$c->Documento} · {$c->nombre_completo}",
+            ]);
+    })->name('clientes.lista_rapida');
+    
     Route::resource('clientes', ClienteController::class)
         ->except('show')
         ->parameters(['clientes' => 'cliente']);

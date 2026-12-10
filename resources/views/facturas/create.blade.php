@@ -23,8 +23,32 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Cliente</label>
-                        <select name="cod_cliente" class="form-select @error('cod_cliente') is-invalid @enderror">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0">Cliente</label>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('clientes.create', ['desde_venta' => 1]) }}"
+                                   id="btn-nuevo-cliente"
+                                   target="_blank"
+                                   rel="noopener"
+                                   class="btn btn-sm btn-outline-primary">
+                                    + Nuevo cliente
+                                </a>
+                                <button type="button" id="btn-refrescar-clientes" class="btn btn-sm btn-outline-secondary">
+                                    Actualizar lista
+                                </button>
+                            </div>
+                        </div>
+                        <div class="position-relative mb-2">
+                            <input type="text"
+                                   id="buscar-cliente"
+                                   placeholder="Buscar cliente por nombre, apellido o DNI/RUC..."
+                                   autocomplete="off"
+                                   class="form-control">
+                            <div id="resultados-cliente"
+                                 class="list-group position-absolute w-100 shadow d-none"
+                                 style="z-index: 1050; max-height: 220px; overflow-y: auto;"></div>
+                        </div>
+                        <select name="cod_cliente" id="sel-cliente" class="form-select d-none @error('cod_cliente') is-invalid @enderror">
                             <option value="">Seleccione...</option>
                             @foreach ($clientes as $cliente)
                                 <option value="{{ $cliente->Documento }}" @selected(old('cod_cliente') == $cliente->Documento)>
@@ -32,6 +56,7 @@
                                 </option>
                             @endforeach
                         </select>
+                        <div id="estado-clientes" class="form-text text-success d-none">Lista de clientes actualizada.</div>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Forma de pago</label>
@@ -127,7 +152,6 @@
         const ARTICULOS = @json($articulos->keyBy('id_articulo'));
         const TASA = @json((float) config('farmacia.iva'));
 
-        // Recupera las líneas si el formulario volvió con errores.
         let lineas = @json(old('items', []))
             .map(i => ({ id: parseInt(i.id_articulo), cantidad: parseInt(i.cantidad) }))
             .filter(l => ARTICULOS[l.id] && l.cantidad > 0);
@@ -201,5 +225,156 @@
         });
 
         render();
+    </script>
+    <script>
+        (function () {
+            const btnRefrescar = document.getElementById('btn-refrescar-clientes');
+            const btnNuevoCliente = document.getElementById('btn-nuevo-cliente');
+            const selCliente = document.getElementById('sel-cliente');
+            const estadoClientes = document.getElementById('estado-clientes');
+            const inputBuscar = document.getElementById('buscar-cliente');
+            const cajaResultados = document.getElementById('resultados-cliente');
+
+            const CLAVE_DOCS_PREVIOS = 'docs_clientes_previos_venta';
+            const CLAVE_ESPERANDO_NUEVO = 'esperando_actualizar_cliente_venta';
+
+            if (!btnRefrescar || !selCliente || !inputBuscar || !cajaResultados) return;
+
+            function obtenerClientes() {
+                return Array.from(selCliente.options)
+                    .filter(opt => opt.value)
+                    .map(opt => ({
+                        documento: String(opt.value).trim(),
+                        texto: opt.textContent.trim()
+                    }));
+            }
+
+            if (btnNuevoCliente) {
+                btnNuevoCliente.addEventListener('click', () => {
+                    const docsActuales = obtenerClientes().map(c => c.documento);
+                    localStorage.setItem(CLAVE_DOCS_PREVIOS, JSON.stringify(docsActuales));
+                    localStorage.setItem(CLAVE_ESPERANDO_NUEVO, '1');
+                });
+            }
+
+            let clientesActivos = obtenerClientes();
+            const rawPrevios = localStorage.getItem(CLAVE_DOCS_PREVIOS);
+
+            if (rawPrevios) {
+                try {
+                    const setPrevios = new Set(JSON.parse(rawPrevios).map(d => String(d).trim()));
+                    clientesActivos = clientesActivos.filter(c => setPrevios.has(c.documento));
+                } catch (e) {}
+            }
+
+            function ocultarResultados() {
+                cajaResultados.classList.add('d-none');
+                cajaResultados.innerHTML = '';
+            }
+
+            function mostrarCoincidencias() {
+                const termino = inputBuscar.value.trim().toLowerCase();
+                selCliente.value = '';
+
+                if (!termino) {
+                    ocultarResultados();
+                    return;
+                }
+
+                const exacta = clientesActivos.find(c =>
+                    c.texto.toLowerCase() === termino ||
+                    c.documento.toLowerCase() === termino
+                );
+                if (exacta) {
+                    selCliente.value = exacta.documento;
+                }
+
+                const filtrados = clientesActivos.filter(c => c.texto.toLowerCase().includes(termino));
+                cajaResultados.innerHTML = '';
+
+                if (filtrados.length === 0) {
+                    const vacio = document.createElement('div');
+                    vacio.className = 'list-group-item text-muted small';
+                    vacio.textContent = 'No hay clientes que coincidan.';
+                    cajaResultados.appendChild(vacio);
+                    cajaResultados.classList.remove('d-none');
+                    return;
+                }
+
+                filtrados.forEach(c => {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'list-group-item list-group-item-action text-start';
+                    item.textContent = c.texto;
+                    item.addEventListener('mousedown', e => {
+                        e.preventDefault();
+                        inputBuscar.value = c.texto;
+                        selCliente.value = c.documento;
+                        ocultarResultados();
+                    });
+                    cajaResultados.appendChild(item);
+                });
+
+                cajaResultados.classList.remove('d-none');
+            }
+
+            inputBuscar.addEventListener('input', mostrarCoincidencias);
+            inputBuscar.addEventListener('focus', () => {
+                if (inputBuscar.value.trim()) mostrarCoincidencias();
+            });
+            inputBuscar.addEventListener('blur', () => {
+                setTimeout(ocultarResultados, 120);
+            });
+
+            btnRefrescar.addEventListener('click', async () => {
+                const valorActual = selCliente.value;
+
+                btnRefrescar.disabled = true;
+                const textoOriginal = btnRefrescar.textContent;
+                btnRefrescar.textContent = 'Actualizando...';
+
+                try {
+                    const resp = await fetch('{{ route('clientes.lista_rapida') }}', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!resp.ok) throw new Error('Error al consultar clientes');
+
+                    const clientes = await resp.json();
+
+                    selCliente.innerHTML = '<option value="">Seleccione...</option>';
+                    clientes.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.documento;
+                        opt.textContent = c.texto;
+                        selCliente.appendChild(opt);
+                    });
+
+                    clientesActivos = clientes.map(c => ({
+                        documento: String(c.documento).trim(),
+                        texto: String(c.texto).trim()
+                    }));
+                    localStorage.removeItem(CLAVE_ESPERANDO_NUEVO);
+                    localStorage.removeItem(CLAVE_DOCS_PREVIOS);
+
+                    if (valorActual) {
+                        selCliente.value = valorActual;
+                    }
+
+                    if (inputBuscar.value.trim()) {
+                        mostrarCoincidencias();
+                    }
+
+                    if (estadoClientes) {
+                        estadoClientes.classList.remove('d-none');
+                        setTimeout(() => estadoClientes.classList.add('d-none'), 2500);
+                    }
+                } catch (err) {
+                    alert('No se pudo actualizar la lista de clientes. Intenta de nuevo.');
+                } finally {
+                    btnRefrescar.disabled = false;
+                    btnRefrescar.textContent = textoOriginal;
+                }
+            });
+        })();
     </script>
 @endsection
