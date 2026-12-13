@@ -89,7 +89,7 @@
             <div class="row justify-content-end">
                 <div class="col-md-5 col-lg-4">
                     <div class="d-flex justify-content-between"><span>Subtotal</span><span>S/ {{ number_format($subtotal) }}</span></div>
-                    <div class="d-flex justify-content-between"><span>IVA</span><span>S/ {{ number_format((float) $factura->IVA) }}</span></div>
+                    <div class="d-flex justify-content-between"><span>IGV</span><span>S/ {{ number_format((float) $factura->IVA) }}</span></div>
                     <hr class="my-2">
                     <div class="d-flex justify-content-between fw-bold fs-5">
                         <span>Total</span><span>S/ {{ number_format((float) $factura->total_factura) }}</span>
